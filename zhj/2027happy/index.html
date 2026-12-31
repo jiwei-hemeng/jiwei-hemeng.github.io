@@ -1,142 +1,187 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>跨年烟花</title>
-<style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <title>赠与张会娟美女的跨年烟花</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    html, body { height: 100%; }
+      html,
+      body {
+        height: 100%;
+      }
 
-    body {
+      body {
         position: fixed;
         inset: 0;
         overflow: hidden;
         background: #000;
         color: #fff;
-        font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+        font-family:
+          "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB",
+          sans-serif;
         user-select: none;
         -webkit-user-select: none;
         touch-action: none;
         -webkit-tap-highlight-color: transparent;
-    }
+      }
 
-    #stars, #lanterns, #fx, #particles {
+      #stars,
+      #lanterns,
+      #fx,
+      #particles {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         display: block;
         pointer-events: none;
-    }
+      }
 
-    #stars { z-index: 0; }
-    #lanterns { z-index: 1; }
-    #fx { z-index: 2; }
+      #stars {
+        z-index: 0;
+      }
+      #lanterns {
+        z-index: 1;
+      }
+      #fx {
+        z-index: 2;
+      }
 
-    #veil {
+      #veil {
         position: absolute;
         inset: 0;
         z-index: 3;
         pointer-events: none;
         opacity: 0;
-        background: radial-gradient(76% 46% at 50% 38%, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .68) 54%, rgba(0, 0, 0, 0) 88%);
-        transition: opacity .55s ease;
-    }
+        background: radial-gradient(
+          76% 46% at 50% 38%,
+          rgba(0, 0, 0, 0.9) 0%,
+          rgba(0, 0, 0, 0.68) 54%,
+          rgba(0, 0, 0, 0) 88%
+        );
+        transition: opacity 0.55s ease;
+      }
 
-    #veil.show { opacity: 1; }
+      #veil.show {
+        opacity: 1;
+      }
 
-    #particles { z-index: 4; }
+      #particles {
+        z-index: 4;
+      }
 
-    @media (max-width: 760px) {
+      @media (max-width: 760px) {
         #veil {
-            background: radial-gradient(80% 34% at 50% 39%, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .68) 56%, rgba(0, 0, 0, 0) 90%);
+          background: radial-gradient(
+            80% 34% at 50% 39%,
+            rgba(0, 0, 0, 0.9) 0%,
+            rgba(0, 0, 0, 0.68) 56%,
+            rgba(0, 0, 0, 0) 90%
+          );
         }
-    }
-</style>
-</head>
-<body>
-<canvas id="stars" aria-hidden="true"></canvas>
-<canvas id="lanterns" aria-hidden="true"></canvas>
-<canvas id="fx" aria-hidden="true"></canvas>
-<div id="veil" aria-hidden="true"></div>
-<canvas id="particles" aria-hidden="true"></canvas>
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <canvas id="lanterns" aria-hidden="true"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="veil" aria-hidden="true"></div>
+    <canvas id="particles" aria-hidden="true"></canvas>
 
-<script src="js/fireworks-core.js"></script>
-<script src="js/newyear-shapes.js"></script>
-<script src="js/sky-lanterns.js"></script>
-<script src="js/particle-text.js"></script>
-<script src="js/crossyear-show.js"></script>
-<script>
-(function () {
-    'use strict';
+    <script src="js/fireworks-core.js"></script>
+    <script src="js/newyear-shapes.js"></script>
+    <script src="js/sky-lanterns.js"></script>
+    <script src="js/particle-text.js"></script>
+    <script src="js/crossyear-show.js"></script>
+    <script>
+      (function () {
+        "use strict";
 
-    const TAU = Math.PI * 2;
-    const starCanvas = document.getElementById('stars');
-    const sctx = starCanvas.getContext('2d');
-    let sw = 1, sh = 1, sdpr = 1;
-    let stars = [];
-    let lastCount = 0;
+        const TAU = Math.PI * 2;
+        const starCanvas = document.getElementById("stars");
+        const sctx = starCanvas.getContext("2d");
+        let sw = 1,
+          sh = 1,
+          sdpr = 1;
+        let stars = [];
+        let lastCount = 0;
 
-    const glowSprite = (function () {
-        const c = document.createElement('canvas');
-        c.width = c.height = 64;
-        const g = c.getContext('2d');
-        const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-        grd.addColorStop(0, 'rgba(255,255,255,1)');
-        grd.addColorStop(0.22, 'rgba(255,250,235,0.62)');
-        grd.addColorStop(0.55, 'rgba(210,228,255,0.18)');
-        grd.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = grd;
-        g.fillRect(0, 0, 64, 64);
-        return c;
-    })();
+        const glowSprite = (function () {
+          const c = document.createElement("canvas");
+          c.width = c.height = 64;
+          const g = c.getContext("2d");
+          const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+          grd.addColorStop(0, "rgba(255,255,255,1)");
+          grd.addColorStop(0.22, "rgba(255,250,235,0.62)");
+          grd.addColorStop(0.55, "rgba(210,228,255,0.18)");
+          grd.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = grd;
+          g.fillRect(0, 0, 64, 64);
+          return c;
+        })();
 
-    function buildStars(count) {
-        const list = [];
-        for (let i = 0; i < count; i++) {
+        function buildStars(count) {
+          const list = [];
+          for (let i = 0; i < count; i++) {
             const r = Math.random();
             let size;
             if (r < 0.56) size = 0.3 + Math.random() * 0.42;
             else if (r < 0.9) size = 0.72 + Math.random() * 0.52;
             else size = 1.28 + Math.random() * 0.72;
             const t = Math.random();
-            const color = t < 0.68 ? '255,255,255' : (t < 0.86 ? '200,226,255' : '255,230,196');
+            const color =
+              t < 0.68
+                ? "255,255,255"
+                : t < 0.86
+                  ? "200,226,255"
+                  : "255,230,196";
             list.push({
-                nx: Math.random(),
-                ny: Math.random(),
-                size: size,
-                base: 0.58 + Math.random() * 0.42,
-                phase: Math.random() * TAU,
-                speed: 0.5 + Math.random() * 2.4,
-                color: color,
-                sparkle: size > 1.32 && Math.random() < 0.55
+              nx: Math.random(),
+              ny: Math.random(),
+              size: size,
+              base: 0.58 + Math.random() * 0.42,
+              phase: Math.random() * TAU,
+              speed: 0.5 + Math.random() * 2.4,
+              color: color,
+              sparkle: size > 1.32 && Math.random() < 0.55,
             });
+          }
+          stars = list;
         }
-        stars = list;
-    }
 
-    function resizeStars() {
-        sw = Math.max(1, window.innerWidth);
-        sh = Math.max(1, window.innerHeight);
-        sdpr = Math.min(window.devicePixelRatio || 1, 2);
-        starCanvas.width = Math.round(sw * sdpr);
-        starCanvas.height = Math.round(sh * sdpr);
-        const count = Math.max(sw < 700 ? 420 : 560, Math.min(950, Math.round(sw * sh / 1400)));
-        if (count !== lastCount) {
+        function resizeStars() {
+          sw = Math.max(1, window.innerWidth);
+          sh = Math.max(1, window.innerHeight);
+          sdpr = Math.min(window.devicePixelRatio || 1, 2);
+          starCanvas.width = Math.round(sw * sdpr);
+          starCanvas.height = Math.round(sh * sdpr);
+          const count = Math.max(
+            sw < 700 ? 420 : 560,
+            Math.min(950, Math.round((sw * sh) / 1400)),
+          );
+          if (count !== lastCount) {
             lastCount = count;
             buildStars(count);
+          }
         }
-    }
 
-    function drawStars(now) {
-        const time = now / 1000;
-        sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
-        sctx.clearRect(0, 0, sw, sh);
-        sctx.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < stars.length; i++) {
+        function drawStars(now) {
+          const time = now / 1000;
+          sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
+          sctx.clearRect(0, 0, sw, sh);
+          sctx.globalCompositeOperation = "lighter";
+          for (let i = 0; i < stars.length; i++) {
             const s = stars[i];
             const wave = 0.5 + 0.5 * Math.sin(time * s.speed + s.phase);
             const tw = Math.pow(wave, 1.45);
@@ -144,213 +189,315 @@
             const x = s.nx * sw;
             const y = s.ny * sh;
             if (s.size > 1.02) {
-                const gs = s.size * 7.6;
-                sctx.globalAlpha = Math.min(1, a * 0.32);
-                sctx.drawImage(glowSprite, x - gs / 2, y - gs / 2, gs, gs);
+              const gs = s.size * 7.6;
+              sctx.globalAlpha = Math.min(1, a * 0.32);
+              sctx.drawImage(glowSprite, x - gs / 2, y - gs / 2, gs, gs);
             }
             if (s.sparkle && a > 0.42) {
-                const len = s.size * 2.8 * (0.45 + 0.55 * tw);
-                sctx.globalAlpha = Math.min(1, (a - 0.3) * 1.15);
-                sctx.strokeStyle = 'rgb(' + s.color + ')';
-                sctx.lineWidth = Math.max(0.5, s.size * 0.24);
-                sctx.beginPath();
-                sctx.moveTo(x - len, y);
-                sctx.lineTo(x + len, y);
-                sctx.moveTo(x, y - len);
-                sctx.lineTo(x, y + len);
-                sctx.stroke();
+              const len = s.size * 2.8 * (0.45 + 0.55 * tw);
+              sctx.globalAlpha = Math.min(1, (a - 0.3) * 1.15);
+              sctx.strokeStyle = "rgb(" + s.color + ")";
+              sctx.lineWidth = Math.max(0.5, s.size * 0.24);
+              sctx.beginPath();
+              sctx.moveTo(x - len, y);
+              sctx.lineTo(x + len, y);
+              sctx.moveTo(x, y - len);
+              sctx.lineTo(x, y + len);
+              sctx.stroke();
             }
             sctx.globalAlpha = Math.min(1, a);
-            sctx.fillStyle = 'rgb(' + s.color + ')';
+            sctx.fillStyle = "rgb(" + s.color + ")";
             sctx.beginPath();
             sctx.arc(x, y, Math.max(0.46, s.size * 0.56), 0, TAU);
             sctx.fill();
+          }
+          sctx.globalAlpha = 1;
+          sctx.globalCompositeOperation = "source-over";
         }
-        sctx.globalAlpha = 1;
-        sctx.globalCompositeOperation = 'source-over';
-    }
 
-    function starFrame(now) {
+        function starFrame(now) {
+          requestAnimationFrame(starFrame);
+          if (document.hidden) return;
+          drawStars(now);
+        }
+
+        resizeStars();
+        window.addEventListener("resize", resizeStars);
         requestAnimationFrame(starFrame);
-        if (document.hidden) return;
-        drawStars(now);
-    }
 
-    resizeStars();
-    window.addEventListener('resize', resizeStars);
-    requestAnimationFrame(starFrame);
+        const FW = window.FW;
+        const COLOR = FW.COLOR;
+        const randomColor = FW.randomColor;
+        const whiteOrGold = FW.whiteOrGold;
+        const makePistilColor = FW.makePistilColor;
 
-    const FW = window.FW;
-    const COLOR = FW.COLOR;
-    const randomColor = FW.randomColor;
-    const whiteOrGold = FW.whiteOrGold;
-    const makePistilColor = FW.makePistilColor;
-
-    function stylePeony(s) {
-        const color = Math.random() < 0.5 ? whiteOrGold() : randomColor({ limitWhite: true });
-        const pistil = Math.random() < 0.5;
-        return {
-            spreadSize: 340 + s * 110, starLife: 1100 + s * 200, starLifeVariation: 0.08, starDensity: 1.6,
-            color: color, pistil: pistil, pistilColor: pistil ? makePistilColor(color) : null
-        };
-    }
-
-    function styleChrysanthemum(s) {
-        const glitter = Math.random() < 0.25;
-        const singleColor = Math.random() < 0.72;
-        const color = singleColor ? randomColor({ limitWhite: true }) : [randomColor(), randomColor({ notSame: true })];
-        const pistil = singleColor && Math.random() < 0.42;
-        const pistilColor = pistil && makePistilColor(color);
-        const secondColor = singleColor && (Math.random() < 0.2 || color === COLOR.White) ? pistilColor || randomColor({ notColor: color, limitWhite: true }) : null;
-        const streamers = !pistil && color !== COLOR.White && Math.random() < 0.42;
-        return {
-            spreadSize: 300 + s * 100, starLife: 900 + s * 200, starLifeVariation: 0.16, starDensity: glitter ? 1.1 : 1.25,
-            color: color, secondColor: secondColor, glitter: glitter ? 'light' : '', glitterColor: whiteOrGold(),
-            pistil: pistil, pistilColor: pistilColor, streamers: streamers
-        };
-    }
-
-    function styleHydrangea(s) {
-        const c1 = randomColor({ limitWhite: true });
-        const c2 = randomColor({ notColor: c1, limitWhite: true });
-        return {
-            spreadSize: 300 + s * 100, starLife: 1000 + s * 200, starLifeVariation: 0.1, starDensity: 1.8,
-            color: [c1, c2], glitter: 'light', glitterColor: whiteOrGold(),
-            pistil: true, pistilColor: whiteOrGold()
-        };
-    }
-
-    function styleWillow(s) {
-        const color = Math.random() < 0.5 ? COLOR.Gold : randomColor({ notColor: COLOR.Gold, limitWhite: true });
-        return {
-            spreadSize: 280 + s * 90, starLife: 1800 + s * 400, starLifeVariation: 0.22, starDensity: 0.9,
-            color: color, glitter: 'willow', glitterColor: COLOR.Gold
-        };
-    }
-
-    function styleRing(s) {
-        const color = randomColor();
-        const pistil = Math.random() < 0.75;
-        return {
-            spreadSize: 300 + s * 100, starLife: 900 + s * 200, starCount: 2.2 * TAU * (s + 1),
-            color: color, ring: true, pistil: pistil, pistilColor: pistil ? makePistilColor(color) : null,
-            glitter: !pistil ? 'light' : '', glitterColor: color === COLOR.Gold ? COLOR.Gold : COLOR.White,
-            streamers: Math.random() < 0.3
-        };
-    }
-
-    function styleCrown(s) {
-        return {
-            spreadSize: 320 + s * 100, starLife: 1200 + s * 200, starLifeVariation: 0.15, starDensity: 1.3,
-            color: COLOR.White, glitter: 'streamer', glitterColor: COLOR.Gold,
-            pistil: true, pistilColor: COLOR.Gold, streamers: true
-        };
-    }
-
-    function styleStrobe(s) {
-        const color = randomColor({ limitWhite: true });
-        const pistil = Math.random() < 0.5;
-        return {
-            spreadSize: 280 + s * 92, starLife: 1100 + s * 200, starLifeVariation: 0.4, starDensity: 1.1,
-            color: color, glitter: 'light', glitterColor: COLOR.White,
-            strobe: true, strobeColor: Math.random() < 0.5 ? COLOR.White : null,
-            pistil: pistil, pistilColor: pistil ? makePistilColor(color) : null
-        };
-    }
-
-    function styleCrackle(s) {
-        const color = Math.random() < 0.75 ? COLOR.Gold : randomColor();
-        const pistil = Math.random() < 0.65;
-        return {
-            spreadSize: 380 + s * 75, starLife: 600 + s * 100, starLifeVariation: 0.32, starDensity: 1,
-            color: color, glitter: 'light', glitterColor: COLOR.Gold, crackle: true,
-            pistil: pistil, pistilColor: pistil ? makePistilColor(color) : null
-        };
-    }
-
-    function styleCrossette(s) {
-        const color = randomColor({ limitWhite: true });
-        const pistil = Math.random() < 0.5;
-        return {
-            spreadSize: 300 + s * 100, starLife: 750 + s * 160, starLifeVariation: 0.4, starDensity: 0.85,
-            color: color, crossette: true, pistil: pistil, pistilColor: pistil ? makePistilColor(color) : null
-        };
-    }
-
-    function styleTricolor(s) {
-        const c1 = randomColor({ limitWhite: true });
-        const pistil = Math.random() < 0.4;
-        return {
-            spreadSize: 300 + s * 90, starLife: 1300 + s * 250, starLifeVariation: 0.2, starDensity: 1.1,
-            color: c1, secondColor: COLOR.White, glitter: 'medium', glitterColor: COLOR.Gold,
-            pistil: pistil, pistilColor: pistil ? makePistilColor(c1) : null
-        };
-    }
-
-    function styleFallingLeaves(s) {
-        const color = Math.random() < 0.5 ? COLOR.Gold : randomColor();
-        return {
-            spreadSize: 280 + s * 80, starLife: 1600 + s * 300, starLifeVariation: 0.3, starDensity: 1,
-            color: color, fallingLeaves: true, glitter: 'light', glitterColor: COLOR.Gold
-        };
-    }
-
-    function styleTigerPaw(s) {
-        const color = randomColor({ limitWhite: true });
-        return {
-            spreadSize: 260 + s * 80, starLife: 700 + s * 150, starLifeVariation: 0.3, starDensity: 1.2,
-            color: color, glitter: 'heavy', glitterColor: COLOR.White, crackle: Math.random() < 0.6
-        };
-    }
-
-    function styleStrobeWillow(s) {
-        const color = Math.random() < 0.6 ? COLOR.Gold : randomColor({ notColor: COLOR.Gold });
-        return {
-            spreadSize: 280 + s * 90, starLife: 2000 + s * 400, starLifeVariation: 0.25, starDensity: 0.85,
-            color: color, glitter: 'willow', glitterColor: COLOR.Gold, strobe: true, strobeColor: COLOR.White
-        };
-    }
-
-    const DEMO_STYLES = [
-        stylePeony,
-        styleChrysanthemum,
-        styleHydrangea,
-        styleWillow,
-        styleRing,
-        styleCrown,
-        styleStrobe,
-        styleCrackle,
-        styleCrossette,
-        styleTricolor,
-        styleFallingLeaves,
-        styleTigerPaw,
-        styleStrobeWillow
-    ];
-
-    const veil = document.getElementById('veil');
-
-    const show = CrossYearShow.create({
-        fxCanvas: document.getElementById('fx'),
-        particleCanvas: document.getElementById('particles'),
-        lanternCanvas: document.getElementById('lanterns'),
-        crisp: true,
-        redLanterns: true,
-        lanternDense: true,
-        particleClarity: true,
-        regularStyles: DEMO_STYLES,
-        shapes: window.NEWYEAR_SHOWS_DEMO,
-        shapeScale: function (W) {
-            return W < 760 ? 1.12 : Math.max(1.45, Math.min(2.1, W / 960));
-        },
-        onPhase: function (phase) {
-            veil.classList.toggle('show', phase === '2027' || phase === 'newyear');
+        function stylePeony(s) {
+          const color =
+            Math.random() < 0.5
+              ? whiteOrGold()
+              : randomColor({ limitWhite: true });
+          const pistil = Math.random() < 0.5;
+          return {
+            spreadSize: 340 + s * 110,
+            starLife: 1100 + s * 200,
+            starLifeVariation: 0.08,
+            starDensity: 1.6,
+            color: color,
+            pistil: pistil,
+            pistilColor: pistil ? makePistilColor(color) : null,
+          };
         }
-    });
 
-    setTimeout(function () {
-        show.playFinale();
-    }, 500);
-})();
-</script>
-</body>
+        function styleChrysanthemum(s) {
+          const glitter = Math.random() < 0.25;
+          const singleColor = Math.random() < 0.72;
+          const color = singleColor
+            ? randomColor({ limitWhite: true })
+            : [randomColor(), randomColor({ notSame: true })];
+          const pistil = singleColor && Math.random() < 0.42;
+          const pistilColor = pistil && makePistilColor(color);
+          const secondColor =
+            singleColor && (Math.random() < 0.2 || color === COLOR.White)
+              ? pistilColor ||
+                randomColor({ notColor: color, limitWhite: true })
+              : null;
+          const streamers =
+            !pistil && color !== COLOR.White && Math.random() < 0.42;
+          return {
+            spreadSize: 300 + s * 100,
+            starLife: 900 + s * 200,
+            starLifeVariation: 0.16,
+            starDensity: glitter ? 1.1 : 1.25,
+            color: color,
+            secondColor: secondColor,
+            glitter: glitter ? "light" : "",
+            glitterColor: whiteOrGold(),
+            pistil: pistil,
+            pistilColor: pistilColor,
+            streamers: streamers,
+          };
+        }
+
+        function styleHydrangea(s) {
+          const c1 = randomColor({ limitWhite: true });
+          const c2 = randomColor({ notColor: c1, limitWhite: true });
+          return {
+            spreadSize: 300 + s * 100,
+            starLife: 1000 + s * 200,
+            starLifeVariation: 0.1,
+            starDensity: 1.8,
+            color: [c1, c2],
+            glitter: "light",
+            glitterColor: whiteOrGold(),
+            pistil: true,
+            pistilColor: whiteOrGold(),
+          };
+        }
+
+        function styleWillow(s) {
+          const color =
+            Math.random() < 0.5
+              ? COLOR.Gold
+              : randomColor({ notColor: COLOR.Gold, limitWhite: true });
+          return {
+            spreadSize: 280 + s * 90,
+            starLife: 1800 + s * 400,
+            starLifeVariation: 0.22,
+            starDensity: 0.9,
+            color: color,
+            glitter: "willow",
+            glitterColor: COLOR.Gold,
+          };
+        }
+
+        function styleRing(s) {
+          const color = randomColor();
+          const pistil = Math.random() < 0.75;
+          return {
+            spreadSize: 300 + s * 100,
+            starLife: 900 + s * 200,
+            starCount: 2.2 * TAU * (s + 1),
+            color: color,
+            ring: true,
+            pistil: pistil,
+            pistilColor: pistil ? makePistilColor(color) : null,
+            glitter: !pistil ? "light" : "",
+            glitterColor: color === COLOR.Gold ? COLOR.Gold : COLOR.White,
+            streamers: Math.random() < 0.3,
+          };
+        }
+
+        function styleCrown(s) {
+          return {
+            spreadSize: 320 + s * 100,
+            starLife: 1200 + s * 200,
+            starLifeVariation: 0.15,
+            starDensity: 1.3,
+            color: COLOR.White,
+            glitter: "streamer",
+            glitterColor: COLOR.Gold,
+            pistil: true,
+            pistilColor: COLOR.Gold,
+            streamers: true,
+          };
+        }
+
+        function styleStrobe(s) {
+          const color = randomColor({ limitWhite: true });
+          const pistil = Math.random() < 0.5;
+          return {
+            spreadSize: 280 + s * 92,
+            starLife: 1100 + s * 200,
+            starLifeVariation: 0.4,
+            starDensity: 1.1,
+            color: color,
+            glitter: "light",
+            glitterColor: COLOR.White,
+            strobe: true,
+            strobeColor: Math.random() < 0.5 ? COLOR.White : null,
+            pistil: pistil,
+            pistilColor: pistil ? makePistilColor(color) : null,
+          };
+        }
+
+        function styleCrackle(s) {
+          const color = Math.random() < 0.75 ? COLOR.Gold : randomColor();
+          const pistil = Math.random() < 0.65;
+          return {
+            spreadSize: 380 + s * 75,
+            starLife: 600 + s * 100,
+            starLifeVariation: 0.32,
+            starDensity: 1,
+            color: color,
+            glitter: "light",
+            glitterColor: COLOR.Gold,
+            crackle: true,
+            pistil: pistil,
+            pistilColor: pistil ? makePistilColor(color) : null,
+          };
+        }
+
+        function styleCrossette(s) {
+          const color = randomColor({ limitWhite: true });
+          const pistil = Math.random() < 0.5;
+          return {
+            spreadSize: 300 + s * 100,
+            starLife: 750 + s * 160,
+            starLifeVariation: 0.4,
+            starDensity: 0.85,
+            color: color,
+            crossette: true,
+            pistil: pistil,
+            pistilColor: pistil ? makePistilColor(color) : null,
+          };
+        }
+
+        function styleTricolor(s) {
+          const c1 = randomColor({ limitWhite: true });
+          const pistil = Math.random() < 0.4;
+          return {
+            spreadSize: 300 + s * 90,
+            starLife: 1300 + s * 250,
+            starLifeVariation: 0.2,
+            starDensity: 1.1,
+            color: c1,
+            secondColor: COLOR.White,
+            glitter: "medium",
+            glitterColor: COLOR.Gold,
+            pistil: pistil,
+            pistilColor: pistil ? makePistilColor(c1) : null,
+          };
+        }
+
+        function styleFallingLeaves(s) {
+          const color = Math.random() < 0.5 ? COLOR.Gold : randomColor();
+          return {
+            spreadSize: 280 + s * 80,
+            starLife: 1600 + s * 300,
+            starLifeVariation: 0.3,
+            starDensity: 1,
+            color: color,
+            fallingLeaves: true,
+            glitter: "light",
+            glitterColor: COLOR.Gold,
+          };
+        }
+
+        function styleTigerPaw(s) {
+          const color = randomColor({ limitWhite: true });
+          return {
+            spreadSize: 260 + s * 80,
+            starLife: 700 + s * 150,
+            starLifeVariation: 0.3,
+            starDensity: 1.2,
+            color: color,
+            glitter: "heavy",
+            glitterColor: COLOR.White,
+            crackle: Math.random() < 0.6,
+          };
+        }
+
+        function styleStrobeWillow(s) {
+          const color =
+            Math.random() < 0.6
+              ? COLOR.Gold
+              : randomColor({ notColor: COLOR.Gold });
+          return {
+            spreadSize: 280 + s * 90,
+            starLife: 2000 + s * 400,
+            starLifeVariation: 0.25,
+            starDensity: 0.85,
+            color: color,
+            glitter: "willow",
+            glitterColor: COLOR.Gold,
+            strobe: true,
+            strobeColor: COLOR.White,
+          };
+        }
+
+        const DEMO_STYLES = [
+          stylePeony,
+          styleChrysanthemum,
+          styleHydrangea,
+          styleWillow,
+          styleRing,
+          styleCrown,
+          styleStrobe,
+          styleCrackle,
+          styleCrossette,
+          styleTricolor,
+          styleFallingLeaves,
+          styleTigerPaw,
+          styleStrobeWillow,
+        ];
+
+        const veil = document.getElementById("veil");
+
+        const show = CrossYearShow.create({
+          fxCanvas: document.getElementById("fx"),
+          particleCanvas: document.getElementById("particles"),
+          lanternCanvas: document.getElementById("lanterns"),
+          crisp: true,
+          redLanterns: true,
+          lanternDense: true,
+          particleClarity: true,
+          regularStyles: DEMO_STYLES,
+          shapes: window.NEWYEAR_SHOWS_DEMO,
+          shapeScale: function (W) {
+            return W < 760 ? 1.12 : Math.max(1.45, Math.min(2.1, W / 960));
+          },
+          onPhase: function (phase) {
+            veil.classList.toggle(
+              "show",
+              phase === "2027" || phase === "newyear",
+            );
+          },
+        });
+
+        setTimeout(function () {
+          show.playFinale();
+        }, 500);
+      })();
+    </script>
+  </body>
 </html>
